@@ -26,7 +26,9 @@ export const filterCountries = async (req, res) => {
     try {
         console.log(`🔍 Filtering countries by ${criterion} in ${type} order...`);
 
-        const countries = await Country.find({})
+        // Skip countries with no value for this criterion; otherwise they sort
+        // first in ascending order and push real results out of the limit.
+        const countries = await Country.find({ [criterion]: { $ne: null } })
             .sort({ [criterion]: sortOrder })
             .limit(Number(limit) || 0); // ✅ Fix: Ensure limit works properly
 
